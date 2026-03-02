@@ -1,0 +1,88 @@
+# Gmail Tools Configuration
+# ========================
+# Copy this file to config.yaml and customize it:
+#   cp config.yaml.example config.yaml
+
+# Your Gmail address (used as digest recipient)
+email: "your-email@gmail.com"
+
+# Cleanup Rules
+# =============
+# All rules only apply to UNREAD emails.
+cleanup:
+  # Newsletters: match by sender domain or keyword
+  # Available actions: archive | trash | mark_read | label
+  newsletters:
+    - sender: "noreply@medium.com"
+      action: archive
+    - sender: "opentable.com"
+      action: trash
+    - sender: "substack.com"
+      action: trash
+    # Add more senders:
+    # - sender: "newsletter@example.com"
+    #   action: trash
+
+  # Promotions: archive promotional emails older than N days
+  promotions:
+    enabled: true
+    older_than_days: 3
+
+  # Custom rules: flexible matching with optional regex
+  custom_rules:
+    - name: "Old LinkedIn notifications"
+      sender: "notifications-noreply@linkedin.com"
+      older_than_days: 2
+      action: archive
+
+    - name: "GitHub bot notifications"
+      sender: "notifications@github.com"
+      subject_regex: "\\[.*\\] (Re: )?(Dependabot|CodeQL)"
+      older_than_days: 1
+      action: archive
+
+    # Example rule with subject regex and label:
+    # - name: "Weekly reports"
+    #   sender: "reports@company.com"
+    #   subject_regex: "Weekly.*Report"
+    #   older_than_days: 7
+    #   action: label
+    #   label: "old-reports"
+
+# Digest Settings
+# ===============
+digest:
+  # How far back to look for emails (hours)
+  lookback_hours: 24
+
+  # Maximum emails per category in the digest
+  max_per_category: 10
+
+  # Categories to include (order matters for display)
+  categories:
+    - name: "Important"
+      query: "is:important is:unread"
+      icon: "!"
+
+    - name: "Personal"
+      query: "is:unread -category:promotions -category:social -category:updates -category:forums is:important"
+      icon: "@"
+
+    - name: "Updates"
+      query: "is:unread category:updates"
+      icon: "#"
+
+    - name: "Social"
+      query: "is:unread category:social"
+      icon: "&"
+
+    - name: "Promotions"
+      query: "is:unread category:promotions"
+      icon: "$"
+
+    - name: "Newsletters"
+      query: 'is:unread label:newsletters OR from:newsletter OR from:digest OR from:noreply'
+      icon: "N"
+
+  # Subject line for the digest email
+  subject_prefix: "Daily Digest"
